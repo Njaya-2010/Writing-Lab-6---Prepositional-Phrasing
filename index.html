@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Expansion Lab — Hidden Figures</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #B8860B;
+    --gold-light: #D4A017;
+    --gold-pale: #F5E9C8;
+    --cream: #FAF6EE;
+    --beige: #F0E8D8;
+    --beige-dark: #E0D4B8;
+    --black: #1A1A1A;
+    --black-soft: #2C2C2C;
+    --gray: #6B6B6B;
+    --gray-light: #9E9E9E;
+    --white: #FFFFFF;
+    --success: #2E7D32;
+    --success-bg: #E8F5E9;
+    --warn: #B8860B;
+    --warn-bg: #FFF9E6;
+    --error: #8B1A1A;
+    --error-bg: #FDECEA;
+    --shadow: 0 2px 12px rgba(184,134,11,0.12);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--cream);
+    color: var(--black);
+    font-size: 16px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Playfair Display', serif;
+    color: var(--black);
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--black);
+    color: var(--cream);
+    padding: 20px 24px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  header h1 {
+    color: var(--gold-light);
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    letter-spacing: 0.04em;
+  }
+  header p {
+    color: var(--beige-dark);
+    font-size: 0.82rem;
+    margin-top: 3px;
+    font-weight: 300;
+  }
+
+  /* ── TABS ── */
+  nav.tabs {
+    background: var(--black-soft);
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+
+  nav.tabs button {
+    flex: 0 0 auto;
+    background: none;
+    border: none;
+    color: var(--gray-light);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 13px 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  nav.tabs button:hover { color: var(--gold-light); }
+  nav.tabs button.active {
+    color: var(--gold-light);
+    border-bottom-color: var(--gold-light);
+    background: rgba(184,134,11,0.08);
+  }
+
+  /* ── PANELS ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--beige-dark);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--gold-pale);
+  }
+  .card h3 {
+    font-size: 1.1rem;
+    color: var(--black);
+    margin: 16px 0 8px;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--white);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+
+  /* ── DEFINITION BOX ── */
+  .def-box {
+    background: var(--gold-pale);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 12px 0;
+  }
+  .def-box p { font-size: 0.95rem; }
+  .def-box strong { color: var(--gold); }
+
+  /* ── LEVEL GRID ── */
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .level-card {
+    border-radius: var(--radius);
+    padding: 16px;
+    border: 1.5px solid;
+  }
+  .level-card.beginner { border-color: #90CAF9; background: #E3F2FD; }
+  .level-card.developing { border-color: var(--gold); background: var(--gold-pale); }
+  .level-card.advanced { border-color: #CE93D8; background: #F3E5F5; }
+  .level-card .badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+  .beginner .badge { background: #1565C0; color: white; }
+  .developing .badge { background: var(--gold); color: white; }
+  .advanced .badge { background: #7B1FA2; color: white; }
+  .level-card p { font-size: 0.88rem; line-height: 1.55; }
+
+  /* ── SENTENCE EXAMPLE BLOCK ── */
+  .example-sentence {
+    background: var(--beige);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin: 10px 0;
+    font-size: 0.95rem;
+  }
+  .example-sentence .label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gray);
+    margin-bottom: 5px;
+  }
+  .pp-adj { color: #1565C0; font-weight: 600; }
+  .pp-adv { color: #6A1B9A; font-weight: 600; }
+  .base-word { color: var(--gold); font-weight: 700; }
+
+  /* ── CFU QUIZ ── */
+  .quiz-item {
+    background: var(--beige);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin: 12px 0;
+    border: 1px solid var(--beige-dark);
+  }
+  .quiz-item p { font-weight: 600; margin-bottom: 10px; font-size: 0.95rem; }
+  .quiz-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quiz-opt {
+    background: var(--white);
+    border: 2px solid var(--beige-dark);
+    border-radius: 8px;
+    padding: 7px 16px;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color: var(--gold); background: var(--gold-pale); }
+  .quiz-opt.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 600; }
+  .quiz-opt.wrong { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+  .quiz-opt.disabled { cursor: default; opacity: 0.7; }
+  .quiz-feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.good { background: var(--success-bg); color: var(--success); border-left: 3px solid var(--success); }
+  .quiz-feedback.bad { background: var(--error-bg); color: var(--error); border-left: 3px solid var(--error); }
+
+  /* ── VOCAB GRID ── */
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .vocab-card {
+    background: var(--white);
+    border: 1.5px solid var(--beige-dark);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.22s;
+    position: relative;
+    text-align: center;
+  }
+  .vocab-card:hover { border-color: var(--gold); box-shadow: 0 4px 14px rgba(184,134,11,0.18); transform: translateY(-2px); }
+  .vocab-card .word { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; color: var(--black); }
+  .vocab-card .pos { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gold); margin: 4px 0; }
+  .vocab-card .def { font-size: 0.78rem; color: var(--gray); line-height: 1.4; }
+  .vocab-card .copy-hint { font-size: 0.68rem; color: var(--gray-light); margin-top: 6px; }
+  .vocab-card.copied { border-color: var(--success); }
+  .copy-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--black);
+    color: var(--gold-light);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .copy-toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── PRACTICE / CHALLENGE AREAS ── */
+  .exercise-card {
+    background: var(--white);
+    border: 1px solid var(--beige-dark);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .exercise-card .ex-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .ex-num {
+    background: var(--black);
+    color: var(--gold-light);
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ex-title { font-family: 'Playfair Display', serif; font-size: 1rem; }
+  .scene-tag {
+    display: inline-block;
+    background: var(--beige);
+    border: 1px solid var(--beige-dark);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--gray);
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .prompt-box {
+    background: var(--gold-pale);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.92rem;
+    margin-bottom: 12px;
+    line-height: 1.6;
+    font-style: italic;
+    color: var(--black-soft);
+  }
+  .instruction-text {
+    font-size: 0.88rem;
+    color: var(--gray);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  textarea {
+    width: 100%;
+    min-height: 90px;
+    border: 2px solid var(--beige-dark);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.92rem;
+    background: var(--cream);
+    color: var(--black);
+    resize: vertical;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: var(--gold); background: var(--white); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--gold);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+  }
+  .btn-outline:hover { background: var(--gold-pale); }
+  .btn-sm { padding: 7px 14px; font-size: 0.78rem; }
+
+  /* ── FEEDBACK PANEL ── */
+  .feedback-panel {
+    margin-top: 14px;
+    border-radius: var(--radius);
+    padding: 18px;
+    display: none;
+    border: 1.5px solid var(--beige-dark);
+  }
+  .feedback-panel.show { display: block; }
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--beige-dark);
+    font-size: 0.88rem;
+  }
+  .score-row:last-child { border-bottom: none; }
+  .score-row .cat { font-weight: 600; }
+  .score-dots { display: flex; gap: 4px; }
+  .dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--beige-dark);
+    background: var(--beige);
+  }
+  .dot.filled { background: var(--gold); border-color: var(--gold); }
+  .total-score {
+    text-align: center;
+    margin: 14px 0 8px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+  }
+  .score-message {
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--gray);
+    padding: 0 10px;
+    line-height: 1.5;
+  }
+  .feedback-detail {
+    background: var(--beige);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .feedback-detail strong { color: var(--gold); }
+
+  /* ── HOW IT WORKS ── */
+  .step-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin: 10px 0;
+  }
+  .step-circle {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-text { font-size: 0.92rem; }
+
+  .live-example-box {
+    background: var(--beige);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .live-example-box .ex-label {
+    background: var(--black);
+    color: var(--gold-light);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 6px 16px;
+  }
+  .live-example-box .ex-body { padding: 14px 18px; font-size: 0.92rem; }
+  .live-example-box .ex-body p { margin: 5px 0; }
+
+  /* ── CHALLENGE ── */
+  .rubric-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px 16px;
+    font-size: 0.85rem;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--beige-dark);
+    align-items: start;
+  }
+  .rubric-row:last-child { border-bottom: none; }
+  .rubric-cat { font-weight: 700; color: var(--black); }
+  .rubric-desc { color: var(--gray); }
+
+  /* ── PROGRESS BAR (score) ── */
+  .score-bar-wrap {
+    background: var(--beige-dark);
+    border-radius: 20px;
+    height: 10px;
+    margin: 6px 0 2px;
+    overflow: hidden;
+    width: 100%;
+  }
+  .score-bar { height: 100%; border-radius: 20px; background: var(--gold); transition: width 0.6s; }
+
+  /* ── RULE/INFO BOX ── */
+  .rule-box {
+    background: var(--white);
+    border: 1.5px solid var(--gold-pale);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin: 12px 0;
+  }
+  .rule-box .rule-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rule-box ul { padding-left: 18px; }
+  .rule-box li { font-size: 0.88rem; margin: 5px 0; }
+
+  /* ── PP TABLE ── */
+  .pp-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.88rem; }
+  .pp-table th { background: var(--black); color: var(--gold-light); text-align: left; padding: 9px 12px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .pp-table td { padding: 8px 12px; border-bottom: 1px solid var(--beige-dark); }
+  .pp-table tr:nth-child(even) td { background: var(--beige); }
+  .pp-table tr:hover td { background: var(--gold-pale); }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--beige-dark); margin: 20px 0; }
+
+  /* ── STAR SCORE ── */
+  .star { color: var(--gold); font-size: 1.1rem; }
+  .star.empty { color: var(--beige-dark); }
+
+  /* ── INTRO ALERT ── */
+  .alert {
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 0.88rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .alert-info { background: var(--gold-pale); border-left: 4px solid var(--gold); color: var(--black-soft); }
+  .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+  @media (max-width: 520px) {
+    main { padding: 16px 12px 50px; }
+    .card { padding: 16px; }
+    .exercise-card { padding: 16px; }
+    nav.tabs button { padding: 11px 14px; font-size: 0.75rem; }
+    .vocab-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+    .level-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sentence Expansion Lab</h1>
+  <p>Hidden Figures (YA) · Prepositional Phrases as Adjectives &amp; Adverbs</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="active" onclick="showTab('learn', this)" role="tab">📖 Learn the Skill</button>
+  <button onclick="showTab('how', this)" role="tab">⚙️ How It Works</button>
+  <button onclick="showTab('vocab', this)" role="tab">🔑 Key Vocab</button>
+  <button onclick="showTab('practice', this)" role="tab">✏️ Practice</button>
+  <button onclick="showTab('challenge', this)" role="tab">🏆 Challenge</button>
+</nav>
+
+<div id="copy-toast" class="copy-toast">Word copied!</div>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════ LEARN TAB ═══ -->
+<div id="tab-learn" class="panel active">
+
+  <div class="card">
+    <span class="section-label">The Skill</span>
+    <h2>Prepositional Phrases as Adjectives &amp; Adverbs</h2>
+    <p>A <strong>prepositional phrase</strong> starts with a preposition and ends with a noun or pronoun (the object). Every PP you add gives your reader more information — either about a <em>noun</em> (adjective) or about a <em>verb, adjective, or another adverb</em> (adverb).</p>
+
+    <div class="def-box">
+      <p><strong>Prepositional Phrase (PP) =</strong> Preposition + (any modifiers) + Object<br>
+      <em>Example: "in the segregated computing room" · "beyond the color barrier" · "with fierce determination"</em></p>
+    </div>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">📌</span>
+      <div>These two functions are what your teachers call "adjective PP" and "adverb PP." They're not two different grammar systems — they're the same phrase doing different jobs depending on what it modifies.</div>
+    </div>
+
+    <hr class="divider">
+
+    <h3>PP as an Adjective</h3>
+    <p>Modifies a <em>noun or pronoun</em>. It tells <em>which one</em> or <em>what kind</em>. It almost always sits <strong>right after</strong> the noun it describes.</p>
+
+    <div class="rule-box">
+      <div class="rule-title">📌 Adjective PP Pattern</div>
+      <ul>
+        <li>Answers <strong>Which one?</strong> or <strong>What kind?</strong></li>
+        <li>Comes immediately after the noun it modifies</li>
+        <li>Cannot move without changing meaning</li>
+      </ul>
+    </div>
+
+    <div class="example-sentence">
+      <div class="label">Adjective PP — Hidden Figures Example</div>
+      <p>The mathematician <span class="pp-adj">[in the segregated office]</span> solved the trajectory problem first.</p>
+      <p style="margin-top:8px; font-size:0.82rem; color:var(--gray);">→ <em>"in the segregated office"</em> modifies <span class="base-word">mathematician</span> (noun). It tells us <strong>which</strong> mathematician.</p>
+    </div>
+
+    <div class="example-sentence">
+      <div class="label">Another Example</div>
+      <p>Dorothy Vaughan, the supervisor <span class="pp-adj">[of the West Computing section]</span>, taught herself FORTRAN.</p>
+      <p style="margin-top:8px; font-size:0.82rem; color:var(--gray);">→ Modifies <span class="base-word">supervisor</span>. Tells us <strong>which</strong> supervisor.</p>
+    </div>
+
+    <hr class="divider">
+
+    <h3>PP as an Adverb</h3>
+    <p>Modifies a <em>verb, adjective, or another adverb</em>. It tells <em>where, when, how, why, to what extent</em>. Adverb PPs are more mobile — they can often appear at the start, middle, or end of a sentence.</p>
+
+    <div class="rule-box">
+      <div class="rule-title">📌 Adverb PP Pattern</div>
+      <ul>
+        <li>Answers <strong>Where? When? How? Why? To what degree?</strong></li>
+        <li>Modifies a verb (most common), adjective, or adverb</li>
+        <li>Can move position — great for style and emphasis</li>
+      </ul>
+    </div>
+
+    <div class="example-sentence">
+      <div class="label">Adverb PP — Hidden Figures Example</div>
+      <p>Katherine Johnson calculated <span class="pp-adv">[with extraordinary precision]</span> every re-entry trajectory NASA needed.</p>
+      <p style="margin-top:8px; font-size:0.82rem; color:var(--gray);">→ <em>"with extraordinary precision"</em> modifies <span class="base-word">calculated</span> (verb). Tells us <strong>how</strong>.</p>
+    </div>
+
+    <div class="example-sentence">
+      <div class="label">Moveable — Same Phrase, Different Emphasis</div>
+      <p><span class="pp-adv">[In the segregated computing rooms of Langley]</span>, the Black women mathematicians worked without recognition.</p>
+      <p style="margin-top:8px; font-size:0.82rem; color:var(--gray);">→ Modifies <span class="base-word">worked</span>. Tells us <strong>where</strong>. Moved to front for emphasis.</p>
+    </div>
+
+    <hr class="divider">
+
+    <h3>Side-by-Side Comparison</h3>
+    <table class="pp-table">
+      <thead>
+        <tr><th>Type</th><th>Modifies</th><th>Answers</th><th>Moves?</th><th>Hidden Figures Example</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pp-adj" style="font-size:0.85rem">Adjective PP</span></td>
+          <td>Noun / Pronoun</td>
+          <td>Which one? What kind?</td>
+          <td>No — stays by noun</td>
+          <td>The report <em>from the West computers</em> changed the mission.</td>
+        </tr>
+        <tr>
+          <td><span class="pp-adv" style="font-size:0.85rem">Adverb PP</span></td>
+          <td>Verb / Adj / Adverb</td>
+          <td>Where? When? How? Why?</td>
+          <td>Yes — flexible</td>
+          <td>She worked <em>against every obstacle</em> the system created.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── CHECK FOR UNDERSTANDING ── -->
+  <div class="card">
+    <span class="section-label">Check for Understanding</span>
+    <h2>Quick Quiz — Don't Guess</h2>
+    <p style="margin-bottom:16px; font-size:0.9rem; color:var(--gray);">Read each sentence from <em>Hidden Figures</em>. Identify what the highlighted PP modifies. Click your answer.</p>
+
+    <!-- Q1 -->
+    <div class="quiz-item" id="q1">
+      <p>1. The women <span class="pp-adj">[in the West Computing pool]</span> were among the sharpest mathematicians at Langley.<br><em>What does the bracketed phrase modify?</em></p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQ('q1','a','Adjective PP — modifies women (which women?)','The PP "in the West Computing pool" modifies the noun women. It tells us which women. Noun → Adjective PP. Correct.')">The noun "women"</button>
+        <button class="quiz-opt" onclick="checkQ('q1','b','','Not quite. A PP right after a noun almost always modifies that noun, not the verb.')">The verb "were"</button>
+        <button class="quiz-opt" onclick="checkQ('q1','c','','No. Adjectives modify nouns, not other adjectives here. Look at what word comes right before the PP.')">The adjective "sharpest"</button>
+      </div>
+      <div class="quiz-feedback" id="q1-fb"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-item" id="q2">
+      <p>2. Dorothy Vaughan fought <span class="pp-adv">[for her team's recognition]</span> every day.<br><em>What does the bracketed phrase modify?</em></p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQ('q2','b','','Not this one. Dorothy is a noun, but the PP doesn\'t sit right after Dorothy — and it doesn\'t tell us "which Dorothy." It tells us HOW or WHY she fought.')">The noun "Dorothy"</button>
+        <button class="quiz-opt" onclick="checkQ('q2','a','Adverb PP — modifies fought (how/why she fought)','Exactly. "for her team\'s recognition" modifies the verb fought. It answers WHY. Verb → Adverb PP.')">The verb "fought"</button>
+        <button class="quiz-opt" onclick="checkQ('q2','c','','The word "day" is a noun, but the PP doesn\'t modify it. Track back: what action does the PP describe?')">The noun "day"</button>
+      </div>
+      <div class="quiz-feedback" id="q2-fb"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-item" id="q3">
+      <p>3. <span class="pp-adv">[Beyond the color line]</span>, Katherine's calculations were universally accurate.<br><em>What does the bracketed phrase modify? What does it answer?</em></p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQ('q3','a','Adverb PP — modifies were accurate (to what extent / in what context)','Right. Moved to the front of the sentence for emphasis. Adverb PPs can start sentences. It modifies the predicate "were accurate" — telling us under what conditions.')">Adverb PP modifying "were accurate"</button>
+        <button class="quiz-opt" onclick="checkQ('q3','b','','If it were adjective, which noun would it modify? There\'s no noun right before it. It\'s at the start of the sentence for emphasis.')">Adjective PP modifying "calculations"</button>
+        <button class="quiz-opt" onclick="checkQ('q3','c','','Close — but color is the object inside the PP, not what the PP modifies.')">It modifies "color"</button>
+      </div>
+      <div class="quiz-feedback" id="q3-fb"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-item" id="q4">
+      <p>4. NASA's decision <span class="pp-adj">[about the Mercury astronauts]</span> excluded the Black women who did the math.<br><em>Identify the PP type.</em></p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQ('q4','a','Adjective PP — modifies decision (which decision?)','Yes. It comes right after "decision" and tells us WHICH decision. Noun → Adjective PP.')">Adjective PP — modifies decision</button>
+        <button class="quiz-opt" onclick="checkQ('q4','b','','Adverb PPs modify verbs/adjectives/adverbs. This phrase is sitting right after a noun and tells us "which one." That\'s a textbook adjective PP.')">Adverb PP — modifies excluded</button>
+        <button class="quiz-opt" onclick="checkQ('q4','c','','Neither — it\'s clearly one type. Re-read: the PP sits right after a noun. What question does it answer about that noun?')">Can't tell — could be both</button>
+      </div>
+      <div class="quiz-feedback" id="q4-fb"></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-item" id="q5">
+      <p>5. Mary Jackson studied engineering <span class="pp-adv">[at a school she couldn't legally attend]</span> — <span class="pp-adv">[without complaint]</span>.<br><em>The second PP "without complaint" modifies what?</em></p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQ('q5','b','','Engineering is a noun, but "without complaint" doesn\'t tell us which engineering. It tells us HOW Mary studied.')">The noun "engineering"</button>
+        <button class="quiz-opt" onclick="checkQ('q5','a','Adverb PP — modifies studied (how she studied)','Exactly. "Without complaint" tells us HOW she studied. Two adverb PPs in one sentence — stacking PPs is an advanced move.')">The verb "studied" — tells HOW</button>
+        <button class="quiz-opt" onclick="checkQ('q5','c','','Mary is a proper noun, but the PP doesn\'t sit after her name describing which Mary.')">The noun "Mary"</button>
+      </div>
+      <div class="quiz-feedback" id="q5-fb"></div>
+    </div>
+
+    <div style="margin-top:16px; padding:12px 16px; background:var(--beige); border-radius:8px; font-size:0.85rem; color:var(--gray);">
+      <strong style="color:var(--black);">Your results above are instant.</strong> No internet required. Keep going to the Practice tab when you're ready.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ HOW IT WORKS ═══ -->
+<div id="tab-how" class="panel">
+
+  <div class="card">
+    <span class="section-label">System Overview</span>
+    <h2>The 3-Level Sentence Expansion System</h2>
+    <p>Every sentence you write in this app can hit one of three levels. This isn't about length — it's about <strong>information density and precision</strong>. Level up by adding specific, purposeful prepositional phrases.</p>
+
+    <div class="level-grid">
+      <div class="level-card beginner">
+        <div class="badge">Level 1 · Beginner</div>
+        <p>Basic sentence. Subject + Verb (+ Object). No PP added. Complete, but skeletal. Reader has to assume everything.</p>
+      </div>
+      <div class="level-card developing">
+        <div class="badge">Level 2 · Developing</div>
+        <p>One or two PPs added. Either an adjective PP (which one?) or an adverb PP (where/when/how?). Sentence has context now.</p>
+      </div>
+      <div class="level-card advanced">
+        <div class="badge">Level 3 · Advanced</div>
+        <p>Multiple PPs — at least one adjective and one adverb. Strategic placement (front-loaded for drama, back-loaded for weight). Uses novel vocabulary naturally.</p>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <h3>Live Example Using <em>Hidden Figures</em></h3>
+    <p style="font-size:0.88rem; color:var(--gray); margin-bottom:12px;">Scene: Katherine Johnson verifying John Glenn's orbital calculations.</p>
+
+    <div class="live-example-box">
+      <div class="ex-label">🔵 Level 1 — Beginner</div>
+      <div class="ex-body"><p>Katherine checked the numbers.</p></div>
+    </div>
+
+    <div class="live-example-box">
+      <div class="ex-label">🟡 Level 2 — Developing</div>
+      <div class="ex-body">
+        <p>Katherine <span class="pp-adv">[by hand]</span> checked the trajectory numbers <span class="pp-adj">[for the Friendship 7 mission]</span>.</p>
+        <p style="font-size:0.82rem; color:var(--gray); margin-top:6px;">Added: one adverb PP (how) + one adjective PP (which numbers).</p>
+      </div>
+    </div>
+
+    <div class="live-example-box">
+      <div class="ex-label">🟣 Level 3 — Advanced</div>
+      <div class="ex-body">
+        <p><span class="pp-adv">[Under enormous pressure from mission control]</span>, Katherine Johnson verified the trajectory calculations <span class="pp-adj">[for the Friendship 7 mission]</span> <span class="pp-adv">[with a precision no electronic computer had yet matched]</span>.</p>
+        <p style="font-size:0.82rem; color:var(--gray); margin-top:6px;">Added: front-loaded adverb PP (circumstance) + adjective PP (which calculations) + final adverb PP (how/to what degree). The stacking creates momentum.</p>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <h3>How the Feedback Engine Works</h3>
+    <div class="step-row">
+      <div class="step-circle">1</div>
+      <div class="step-text"><strong>Prepositions check:</strong> Your sentence is scanned for common prepositions — in, on, at, by, with, from, of, about, through, beyond, for, against, during, within, across, beneath, behind, toward, without. One earns partial credit; two or more earns full.</div>
+    </div>
+    <div class="step-row">
+      <div class="step-circle">2</div>
+      <div class="step-text"><strong>Character/scene check:</strong> Does your sentence reference characters or scenes from <em>Hidden Figures</em>? The engine checks for names (Katherine, Dorothy, Mary, Johnson, Vaughan, Jackson, Glenn, NASA, Langley) and scene keywords.</div>
+    </div>
+    <div class="step-row">
+      <div class="step-circle">3</div>
+      <div class="step-text"><strong>Vocabulary check:</strong> Does your sentence use any of the 12 Key Vocab words? Each one found counts toward your score.</div>
+    </div>
+    <div class="step-row">
+      <div class="step-circle">4</div>
+      <div class="step-text"><strong>Sentence length &amp; complexity:</strong> Longer, well-structured sentences that avoid fragments earn points. The engine counts clauses and overall word count.</div>
+    </div>
+
+    <div class="alert alert-info" style="margin-top:16px;">
+      <span class="alert-icon">📊</span>
+      <div>Total: <strong>12 points</strong> (4 categories × 3 points each). The engine is local — no internet, no AI, no data collection. Everything runs in your browser.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="section-label">Common Prepositions Reference</span>
+    <h2>Preposition Bank</h2>
+    <p style="font-size:0.88rem; margin-bottom:12px;">Use these to start your prepositional phrases. They're tools, not decoration.</p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+      <!-- preposition chips -->
+      <template id="prep-chips-tmpl"></template>
+    </div>
+    <div id="prep-chips"></div>
+    <hr class="divider">
+    <h3>Sentences to Watch Out For</h3>
+    <table class="pp-table">
+      <thead><tr><th>❌ Weak</th><th>✅ Stronger</th></tr></thead>
+      <tbody>
+        <tr><td>The women worked hard.</td><td>The women <em>in the computing pool</em> worked <em>against systematic discrimination</em>.</td></tr>
+        <tr><td>Dorothy got promoted.</td><td>Dorothy Vaughan, the supervisor <em>of West Computing</em>, earned her promotion <em>after years of unacknowledged leadership</em>.</td></tr>
+        <tr><td>Mary wanted to be an engineer.</td><td><em>Beyond the barriers of race and gender</em>, Mary Jackson pursued her engineering degree <em>with relentless focus</em>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ VOCAB TAB ═══ -->
+<div id="tab-vocab" class="panel">
+
+  <div class="card">
+    <span class="section-label">Chapters 1–6</span>
+    <h2>12 Key Vocabulary Words</h2>
+    <p style="margin-bottom:4px; font-size:0.9rem;">Click a card to copy the word. Then use it in your sentences. These words <strong>will earn you points</strong> in the feedback engine.</p>
+    <p style="font-size:0.82rem; color:var(--gray); margin-bottom:16px;">These also double as prepositional phrase ingredients — many work beautifully as objects of prepositions.</p>
+
+    <div class="vocab-grid" id="vocab-grid"></div>
+  </div>
+
+  <div class="card">
+    <span class="section-label">Grammar Connection</span>
+    <h2>Vocab Words as PP Objects</h2>
+    <p style="margin-bottom:12px; font-size:0.9rem;">Vocabulary words become powerful when they're the <em>object</em> of a prepositional phrase. Study these patterns:</p>
+
+    <div class="example-sentence">
+      <div class="label">Using "trajectory" as object</div>
+      <p>Katherine double-checked the data <span class="pp-adj">[of every trajectory calculation]</span> herself.</p>
+      <p style="margin-top:6px; font-size:0.82rem; color:var(--gray);">→ "of every trajectory calculation" = Adjective PP modifying "data"</p>
+    </div>
+
+    <div class="example-sentence">
+      <div class="label">Using "segregation" as object</div>
+      <p><span class="pp-adv">[Despite the walls of segregation]</span>, the West computers produced world-class mathematics.</p>
+      <p style="margin-top:6px; font-size:0.82rem; color:var(--gray);">→ "Despite the walls of segregation" = Adverb PP (circumstance/contrast)</p>
+    </div>
+
+    <div class="example-sentence">
+      <div class="label">Using "precision" as object</div>
+      <p>John Glenn trusted the mission <span class="pp-adv">[with a precision built on Katherine's calculations]</span>.</p>
+      <p style="margin-top:6px; font-size:0.82rem; color:var(--gray);">→ Adverb PP telling HOW the trust was placed</p>
+    </div>
+
+    <div class="rule-box" style="margin-top:16px;">
+      <div class="rule-title">📌 Pro Move: Stack a Vocab Word + PP</div>
+      <ul>
+        <li>Take a vocab word → make it the object of a preposition → place it next to the noun or verb you want to enrich</li>
+        <li>This gives you: grammar points + vocabulary points in one move</li>
+        <li>Example: <em>"with unprecedented determination"</em> (adverb PP: tells how)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ PRACTICE TAB ═══ -->
+<div id="tab-practice" class="panel">
+
+  <div class="card" style="padding:16px 20px; margin-bottom:16px;">
+    <p style="font-size:0.9rem;"><strong>Five exercises. Each one is tied to a real scene from the novel.</strong> Read the prompt, write your sentence, then check it. The feedback engine grades your work locally — no waiting, no internet.</p>
+  </div>
+
+  <!-- Exercise 1 -->
+  <div class="exercise-card">
+    <div class="ex-header">
+      <div class="ex-num">1</div>
+      <div class="ex-title">Identify &amp; Classify</div>
+    </div>
+    <span class="scene-tag">Ch. 1 — Langley Research Center, 1943</span>
+    <div class="prompt-box">
+      "The women in the West Area Computers section worked at tables covered with equations, from morning until the government called it enough."
+    </div>
+    <p class="instruction-text">Find both prepositional phrases in the sentence above. Write one sentence identifying each PP, stating whether it's an adjective or adverb PP, and what word it modifies.</p>
+    <textarea id="p1" placeholder="Example format: 'In the West Area Computers section' is an adjective PP that modifies the noun 'women' because it tells which women. 'At tables covered with equations' is an adverb PP that modifies the verb 'worked' because it tells where they worked."></textarea>
+    <br>
+    <button class="btn" onclick="checkPractice(1)">Check My Answer</button>
+    <div class="feedback-panel" id="fb1"></div>
+  </div>
+
+  <!-- Exercise 2 -->
+  <div class="exercise-card">
+    <div class="ex-header">
+      <div class="ex-num">2</div>
+      <div class="ex-title">Add a PP — Adjective</div>
+    </div>
+    <span class="scene-tag">Ch. 2 — Dorothy Vaughan's Leadership</span>
+    <div class="prompt-box">
+      Base sentence: "Dorothy Vaughan was the supervisor."
+    </div>
+    <p class="instruction-text">Rewrite the sentence. Add at least one adjective prepositional phrase to tell us <em>which</em> supervisor Dorothy was. Include a scene detail from the novel. Your PP must come right after a noun.</p>
+    <textarea id="p2" placeholder="Dorothy Vaughan was the supervisor of the West Computing section, the first Black woman to hold that title at Langley."></textarea>
+    <br>
+    <button class="btn" onclick="checkPractice(2)">Check My Answer</button>
+    <div class="feedback-panel" id="fb2"></div>
+  </div>
+
+  <!-- Exercise 3 -->
+  <div class="exercise-card">
+    <div class="ex-header">
+      <div class="ex-num">3</div>
+      <div class="ex-title">Add a PP — Adverb</div>
+    </div>
+    <span class="scene-tag">Ch. 4 — Katherine's Calculations for Mercury</span>
+    <div class="prompt-box">
+      Base sentence: "Katherine Johnson verified the numbers."
+    </div>
+    <p class="instruction-text">Add at least two adverb prepositional phrases. One should tell <em>how</em> she verified; one should tell <em>under what circumstances</em>. Use at least one vocab word.</p>
+    <textarea id="p3" placeholder="Under the pressure of the Mercury mission, Katherine Johnson verified the trajectory numbers with extraordinary precision before John Glenn would set foot inside the capsule."></textarea>
+    <br>
+    <button class="btn" onclick="checkPractice(3)">Check My Answer</button>
+    <div class="feedback-panel" id="fb3"></div>
+  </div>
+
+  <!-- Exercise 4 -->
+  <div class="exercise-card">
+    <div class="ex-header">
+      <div class="ex-num">4</div>
+      <div class="ex-title">Mix It — Both Types</div>
+    </div>
+    <span class="scene-tag">Ch. 5 — Mary Jackson's Engineering Ambition</span>
+    <div class="prompt-box">
+      Mary Jackson wanted to become a NASA engineer. She faced legal barriers to the education she needed.
+    </div>
+    <p class="instruction-text">Combine these two ideas into <strong>one sentence</strong> using at least one adjective PP and one adverb PP. The sentence must reference Mary Jackson by name.</p>
+    <textarea id="p4" placeholder="Mary Jackson, the mathematician from the West Computing pool, studied engineering at a segregated institution despite every legal barrier standing in her path."></textarea>
+    <br>
+    <button class="btn" onclick="checkPractice(4)">Check My Answer</button>
+    <div class="feedback-panel" id="fb4"></div>
+  </div>
+
+  <!-- Exercise 5 -->
+  <div class="exercise-card">
+    <div class="ex-header">
+      <div class="ex-num">5</div>
+      <div class="ex-title">Expand for Effect</div>
+    </div>
+    <span class="scene-tag">Ch. 6 — The Fight for Credit and Recognition</span>
+    <div class="prompt-box">
+      Base sentence: "The Black women mathematicians did not receive credit."
+    </div>
+    <p class="instruction-text">Expand this into a Level 3 sentence (Advanced). Use a minimum of three prepositional phrases — at least one adjective, at least one adverb. Front-load one PP for dramatic emphasis. Use two vocab words.</p>
+    <textarea id="p5" placeholder="Despite their unparalleled contributions to the trajectories of American spaceflight, the Black women mathematicians of Langley's West Computing section did not receive credit for the calculations that launched John Glenn into orbit." style="min-height:110px;"></textarea>
+    <br>
+    <button class="btn" onclick="checkPractice(5)">Check My Answer</button>
+    <div class="feedback-panel" id="fb5"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ CHALLENGE TAB ═══ -->
+<div id="tab-challenge" class="panel">
+
+  <div class="card">
+    <span class="section-label">Advanced Work</span>
+    <h2>The Challenge: Write Like a Scholar</h2>
+    <p>This is where you stop practicing moves and start using them. You have three writing challenges below, each graded on the full 12-point rubric. No hints. No sentence starters.</p>
+
+    <div class="alert alert-info" style="margin-top:14px;">
+      <span class="alert-icon">📋</span>
+      <div><strong>Rubric — 4 Categories, 3 Points Each</strong></div>
+    </div>
+
+    <div style="margin-top:8px;">
+      <div class="rubric-row">
+        <div class="rubric-cat">1. Prepositional Phrases (0–3)</div>
+        <div class="rubric-desc">0 = none found · 1 = one PP · 2 = two PPs, one type · 3 = two+ PPs, both adjective and adverb types present</div>
+      </div>
+      <div class="rubric-row">
+        <div class="rubric-cat">2. Novel Connection (0–3)</div>
+        <div class="rubric-desc">0 = no connection · 1 = one keyword · 2 = character name or scene reference · 3 = character name + specific scene detail</div>
+      </div>
+      <div class="rubric-row">
+        <div class="rubric-cat">3. Vocabulary Use (0–3)</div>
+        <div class="rubric-desc">0 = no vocab words · 1 = one word · 2 = two words · 3 = three or more words from the key vocab list</div>
+      </div>
+      <div class="rubric-row">
+        <div class="rubric-cat">4. Sentence Quality (0–3)</div>
+        <div class="rubric-desc">0 = fragment or under 8 words · 1 = basic complete sentence · 2 = one complex or compound element · 3 = 20+ words, sophisticated structure, no fragments</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Challenge 1 -->
+  <div class="exercise-card">
+    <div class="ex-header">
+      <div class="ex-num">A</div>
+      <div class="ex-title">The Invisible Genius</div>
+    </div>
+    <span class="scene-tag">No hints — you own this one</span>
+    <p style="margin-bottom:12px; font-size:0.9rem;">Write a <strong>2–3 sentence paragraph</strong> about Katherine Johnson's role in the John Glenn mission. Your paragraph must include at least four prepositional phrases total (a mix of adjective and adverb). Use the word "trajectory" and at least one other vocab word.</p>
+    <textarea id="c1" placeholder="Write your paragraph here..." style="min-height:130px;"></textarea>
+    <br>
+    <button class="btn" onclick="checkChallenge('c1','cfb1')">Grade My Writing</button>
+    <div class="feedback-panel" id="cfb1"></div>
+  </div>
+
+  <!-- Challenge 2 -->
+  <div class="exercise-card">
+    <div class="ex-header">
+      <div class="ex-num">B</div>
+      <div class="ex-title">Dorothy's Moment</div>
+    </div>
+    <span class="scene-tag">No hints — you own this one</span>
+    <p style="margin-bottom:12px; font-size:0.9rem;">Write a <strong>single advanced sentence</strong> (Level 3) about Dorothy Vaughan teaching herself FORTRAN and preparing her team for the age of computers. Use at least three PPs and two vocab words. Front-load one PP for effect.</p>
+    <textarea id="c2" placeholder="Write your single sentence here..." style="min-height:100px;"></textarea>
+    <br>
+    <button class="btn" onclick="checkChallenge('c2','cfb2')">Grade My Writing</button>
+    <div class="feedback-panel" id="cfb2"></div>
+  </div>
+
+  <!-- Challenge 3 -->
+  <div class="exercise-card">
+    <div class="ex-header">
+      <div class="ex-num">C</div>
+      <div class="ex-title">Your Argument</div>
+    </div>
+    <span class="scene-tag">Synthesis — No hints</span>
+    <p style="margin-bottom:12px; font-size:0.9rem;">Make an argument: <em>Which of the three women — Katherine, Dorothy, or Mary — faced the most complex set of barriers?</em> Write 3–5 sentences. Use prepositional phrases to name, locate, and describe the barriers. You must use at least four vocab words and reference specific scenes.</p>
+    <textarea id="c3" placeholder="Write your argument here..." style="min-height:150px;"></textarea>
+    <br>
+    <button class="btn" onclick="checkChallenge('c3','cfb3')">Grade My Writing</button>
+    <div class="feedback-panel" id="cfb3"></div>
+  </div>
+
+</div>
+
+</main>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════
+
+const PREPOSITIONS = [
+  'in','on','at','by','with','from','of','about','through','beyond',
+  'for','against','during','within','across','beneath','behind','toward',
+  'without','despite','between','under','over','after','before','around',
+  'into','onto','off','along','among','except','like','near','since',
+  'until','upon','via','throughout','alongside','past','above','below',
+  'inside','outside','beside','besides','according','due','because of',
+  'in spite of','instead of'
+];
+
+const VOCAB_WORDS = [
+  {
+    word: 'trajectory',
+    pos: 'noun',
+    def: 'the path followed by a projectile — or a life'
+  },
+  {
+    word: 'segregation',
+    pos: 'noun',
+    def: 'enforced separation by race, policy, or law'
+  },
+  {
+    word: 'precision',
+    pos: 'noun',
+    def: 'the quality of being exact and accurate'
+  },
+  {
+    word: 'computation',
+    pos: 'noun',
+    def: 'the process of calculating, especially by mathematical method'
+  },
+  {
+    word: 'determination',
+    pos: 'noun',
+    def: 'firm resolve to achieve a goal despite difficulty'
+  },
+  {
+    word: 'discrimination',
+    pos: 'noun',
+    def: 'unjust treatment based on race, gender, or other identity'
+  },
+  {
+    word: 'ambition',
+    pos: 'noun',
+    def: 'strong desire and drive to achieve something great'
+  },
+  {
+    word: 'aerospace',
+    pos: 'adj/noun',
+    def: 'relating to aviation and space travel technology'
+  },
+  {
+    word: 'orbit',
+    pos: 'noun/verb',
+    def: 'the curved path of an object around a celestial body'
+  },
+  {
+    word: 'unprecedented',
+    pos: 'adjective',
+    def: 'never done or experienced before'
+  },
+  {
+    word: 'resilience',
+    pos: 'noun',
+    def: 'ability to recover quickly from difficulty'
+  },
+  {
+    word: 'intellectual',
+    pos: 'adj/noun',
+    def: 'relating to the mind; a person of high mental ability'
+  }
+];
+
+const NOVEL_KEYWORDS = [
+  'katherine','dorothy','mary','johnson','vaughan','jackson','glenn',
+  'nasa','langley','mercury','friendship','fortran','west computing',
+  'computing','astronaut','mission','capsule','orbit','segregated',
+  'colored','east computing','hampton','virginia','space race',
+  'hidden figures','shetterly','supervisor','engineer','mathematician'
+];
+
+const PREPOSITION_CHIPS = [
+  'in','on','at','by','with','from','of','about','through',
+  'beyond','for','against','during','within','across','beneath',
+  'toward','without','despite','between','under','after','before',
+  'around','into','along','among','above','below','beside'
+];
+
+// ════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ════════════════════════════════════════════════════════════
+
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ════════════════════════════════════════════════════════════
+// QUIZ ENGINE
+// ════════════════════════════════════════════════════════════
+
+function checkQ(qId, chosen, correctMsg, feedback) {
+  const item = document.getElementById(qId);
+  if (item.dataset.answered) return;
+  item.dataset.answered = '1';
+
+  const isCorrect = (chosen === 'a');
+  const opts = item.querySelectorAll('.quiz-opt');
+  opts.forEach(o => { o.classList.add('disabled'); o.onclick = null; });
+  opts[chosen === 'a' ? 0 : chosen === 'b' ? 1 : 2].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (isCorrect) opts[0].classList.add('correct');
+
+  const fb = document.getElementById(qId + '-fb');
+  fb.textContent = isCorrect ? '✓ ' + correctMsg : '✗ ' + feedback;
+  fb.className = 'quiz-feedback show ' + (isCorrect ? 'good' : 'bad');
+}
+
+// ════════════════════════════════════════════════════════════
+// FEEDBACK ENGINE — LOCAL, NO API
+// ════════════════════════════════════════════════════════════
+
+function scoreText(text) {
+  const lower = text.toLowerCase();
+  const words = lower.split(/\s+/).filter(Boolean);
+  const wordCount = words.length;
+
+  // ── Category 1: Prepositional Phrases (0–3) ──
+  let ppCount = 0;
+  PREPOSITIONS.forEach(prep => {
+    const re = new RegExp('\\b' + prep.replace(/ /g,'\\s+') + '\\b', 'g');
+    const matches = lower.match(re);
+    if (matches) ppCount += matches.length;
+  });
+  let ppScore = 0;
+  if (ppCount === 0) ppScore = 0;
+  else if (ppCount === 1) ppScore = 1;
+  else if (ppCount === 2) ppScore = 2;
+  else ppScore = 3;
+
+  // ── Category 2: Novel Connection (0–3) ──
+  let novelHits = 0;
+  NOVEL_KEYWORDS.forEach(kw => {
+    if (lower.includes(kw)) novelHits++;
+  });
+  const charNames = ['katherine','dorothy','mary','johnson','vaughan','jackson','glenn'];
+  const hasChar = charNames.some(c => lower.includes(c));
+  const sceneWords = ['mercury','friendship','fortran','langley','nasa','computing','mission','capsule','orbit','west computing'];
+  const hasScene = sceneWords.some(s => lower.includes(s));
+  let novelScore = 0;
+  if (novelHits === 0) novelScore = 0;
+  else if (novelHits === 1 && !hasChar) novelScore = 1;
+  else if (hasChar && !hasScene) novelScore = 2;
+  else if (hasChar && hasScene) novelScore = 3;
+  else novelScore = Math.min(novelHits, 3);
+
+  // ── Category 3: Vocabulary Use (0–3) ──
+  let vocabHits = 0;
+  VOCAB_WORDS.forEach(v => {
+    if (lower.includes(v.word.toLowerCase())) vocabHits++;
+  });
+  let vocabScore = Math.min(vocabHits, 3);
+
+  // ── Category 4: Sentence Quality (0–3) ──
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 3);
+  const avgWords = wordCount / Math.max(sentences.length, 1);
+  let qualScore = 0;
+  if (wordCount < 8) qualScore = 0;
+  else if (wordCount < 15) qualScore = 1;
+  else if (wordCount < 25) qualScore = 2;
+  else qualScore = 3;
+  // Downgrade for fragment signals
+  if (text.trim().length > 0 && !/[.!?]$/.test(text.trim())) qualScore = Math.max(0, qualScore - 1);
+
+  const total = ppScore + novelScore + vocabScore + qualScore;
+
+  // ── Qualitative message ──
+  let msg = '';
+  if (total <= 3) msg = "You've got a sentence, but it's doing minimal work. Add at least two prepositions, a character name, and a vocab word. Aim higher.";
+  else if (total <= 6) msg = "You're in the developing range. You're using some of the tools — now use ALL of them simultaneously.";
+  else if (total <= 9) msg = "Solid work. You understand the structure. Push for vocab words and more specific scene details to hit Level 3.";
+  else msg = "That's Level 3 writing. Your PPs are doing real work, your vocab is precise, and your novel reference is specific. That's what advanced looks like.";
+
+  // ── PP feedback detail ──
+  const ppFound = [];
+  PREPOSITIONS.forEach(prep => {
+    const re = new RegExp('(\\b' + prep.replace(/ /g,'\\s+') + '\\b[^,;.!?]{1,30})', 'gi');
+    const m = text.match(re);
+    if (m) ppFound.push(...m.slice(0, 2));
+  });
+
+  // ── Vocab found ──
+  const vocabFound = VOCAB_WORDS.filter(v => lower.includes(v.word.toLowerCase())).map(v => v.word);
+
+  return { ppScore, novelScore, vocabScore, qualScore, total, msg, ppFound: ppFound.slice(0,5), vocabFound };
+}
+
+function renderFeedback(containerId, result) {
+  const el = document.getElementById(containerId);
+  el.className = 'feedback-panel show';
+  el.style.background = result.total >= 9 ? 'var(--success-bg)' :
+                         result.total >= 6 ? 'var(--gold-pale)' : 'var(--beige)';
+
+  const pct = Math.round((result.total / 12) * 100);
+  const cats = [
+    { name: 'Prepositional Phrases', score: result.ppScore },
+    { name: 'Novel Connection', score: result.novelScore },
+    { name: 'Vocabulary', score: result.vocabScore },
+    { name: 'Sentence Quality', score: result.qualScore },
+  ];
+
+  let html = `<div class="total-score">${result.total} / 12</div>`;
+  html += `<div class="score-bar-wrap"><div class="score-bar" style="width:${pct}%"></div></div>`;
+  html += `<p class="score-message" style="margin-bottom:12px;">${result.msg}</p>`;
+
+  cats.forEach(c => {
+    const dots = [0,1,2].map(i =>
+      `<div class="dot${i < c.score ? ' filled' : ''}"></div>`
+    ).join('');
+    html += `<div class="score-row"><span class="cat">${c.name}</span><div class="score-dots">${dots}</div></div>`;
+  });
+
+  if (result.ppFound.length > 0) {
+    html += `<div class="feedback-detail"><strong>PPs detected:</strong> ${result.ppFound.map(p => '<em>"' + p.trim() + '"</em>').join(', ')}</div>`;
+  } else {
+    html += `<div class="feedback-detail" style="border-left:3px solid var(--error); background:var(--error-bg);"><strong>No clear PPs detected.</strong> Start a phrase with a preposition from the bank.</div>`;
+  }
+
+  if (result.vocabFound.length > 0) {
+    html += `<div class="feedback-detail"><strong>Vocab used:</strong> ${result.vocabFound.join(', ')}</div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function checkPractice(num) {
+  const text = document.getElementById('p' + num).value.trim();
+  if (text.length < 5) {
+    document.getElementById('fb' + num).className = 'feedback-panel show';
+    document.getElementById('fb' + num).innerHTML = '<p style="color:var(--error);">Write your answer first.</p>';
+    return;
+  }
+  const result = scoreText(text);
+  renderFeedback('fb' + num, result);
+}
+
+function checkChallenge(inputId, fbId) {
+  const text = document.getElementById(inputId).value.trim();
+  if (text.length < 10) {
+    document.getElementById(fbId).className = 'feedback-panel show';
+    document.getElementById(fbId).innerHTML = '<p style="color:var(--error);">Write your response first.</p>';
+    return;
+  }
+  const result = scoreText(text);
+  renderFeedback(fbId, result);
+}
+
+// ════════════════════════════════════════════════════════════
+// VOCAB CARDS
+// ════════════════════════════════════════════════════════════
+
+function buildVocab() {
+  const grid = document.getElementById('vocab-grid');
+  VOCAB_WORDS.forEach(v => {
+    const card = document.createElement('div');
+    card.className = 'vocab-card';
+    card.innerHTML = `
+      <div class="word">${v.word}</div>
+      <div class="pos">${v.pos}</div>
+      <div class="def">${v.def}</div>
+      <div class="copy-hint">Click to copy</div>
+    `;
+    card.onclick = () => copyWord(v.word, card);
+    grid.appendChild(card);
+  });
+}
+
+function copyWord(word, card) {
+  navigator.clipboard.writeText(word).then(() => {
+    card.classList.add('copied');
+    setTimeout(() => card.classList.remove('copied'), 1500);
+    const toast = document.getElementById('copy-toast');
+    toast.textContent = '"' + word + '" copied!';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }).catch(() => {
+    // Fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = word;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const toast = document.getElementById('copy-toast');
+    toast.textContent = '"' + word + '" copied!';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// PREPOSITION CHIPS
+// ════════════════════════════════════════════════════════════
+
+function buildPrepChips() {
+  const container = document.getElementById('prep-chips');
+  PREPOSITION_CHIPS.forEach(p => {
+    const chip = document.createElement('span');
+    chip.textContent = p;
+    chip.style.cssText = `
+      display:inline-block;
+      background:var(--beige);
+      border:1.5px solid var(--beige-dark);
+      border-radius:20px;
+      padding:4px 13px;
+      font-size:0.82rem;
+      font-weight:600;
+      color:var(--black-soft);
+      cursor:pointer;
+      transition:all 0.15s;
+      margin: 2px;
+    `;
+    chip.onmouseenter = () => { chip.style.background = 'var(--gold-pale)'; chip.style.borderColor = 'var(--gold)'; };
+    chip.onmouseleave = () => { chip.style.background = 'var(--beige)'; chip.style.borderColor = 'var(--beige-dark)'; };
+    chip.onclick = () => copyWord(p, chip);
+    container.appendChild(chip);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+
+document.addEventListener('DOMContentLoaded', () => {
+  buildVocab();
+  buildPrepChips();
+});
+</script>
+</body>
+</html>
